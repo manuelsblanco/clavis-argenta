@@ -1,3 +1,9 @@
 targets.json
+triage.json
+triage.tmp
 reports/
 __pycache__/
+lab/
+cache/
+build/
+*.egg-info/

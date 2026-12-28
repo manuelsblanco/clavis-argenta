@@ -1,0 +1,55 @@
+"""Generic remediation advice and verification hints for ZAP passive rules."""
+
+ZAP_RULES = {
+    "10015": ("Comparar Cache-Control en respuestas públicas y autenticadas; usar private o no-store en las que contengan datos de usuario.",
+              "DevTools → Red, o curl -sSI con una cuenta de prueba"),
+    "10017": ("Inventariar los scripts de terceros; retirar los innecesarios y confirmar quién controla los restantes.",
+              "DevTools → Red y revisión de la CSP"),
+    "10020": ("Impedir que el sitio se incruste en marcos ajenos con CSP frame-ancestors o X-Frame-Options.",
+              "curl -sSI y configuración de cabeceras del servidor"),
+    "10021": ("Enviar X-Content-Type-Options: nosniff en todas las respuestas.",
+              "curl -sSI y configuración de cabeceras del servidor"),
+    "10023": ("Abrir la respuesta indicada y distinguir un mensaje de depuración real de texto legítimo del contenido.",
+              "DevTools → Red o curl sobre la URL señalada"),
+    "10027": ("Revisar los comentarios señalados y retirar información interna o credenciales si aparecen.",
+              "Editor de código y búsqueda (rg) en los archivos servidos"),
+    "10031": ("Enviar valores especiales en el parámetro y verificar que se escapan en el atributo HTML; añadir una prueba de regresión.",
+              "DevTools y prueba automatizada en navegador"),
+    "10035": ("Configurar una única cabecera Strict-Transport-Security con max-age suficiente en el proxy o en la aplicación.",
+              "curl -sSI y configuración del proxy inverso"),
+    "10036": ("Retirar o generalizar la versión del producto en la cabecera Server.",
+              "curl -sSI y configuración del servidor web"),
+    "10037": ("Eliminar la cabecera X-Powered-By.",
+              "curl -sSI y configuración del framework"),
+    "10038": ("Definir una Content-Security-Policy adecuada a los recursos que usa la aplicación.",
+              "Cabecera CSP y DevTools → Consola"),
+    "10049": ("Comprobar qué contenido se almacena en caché; evitar caché compartida para respuestas personalizadas o autenticadas.",
+              "DevTools → Red, o curl -sSI con una cuenta de prueba"),
+    "10050": ("Verificar que solo se sirven desde caché recursos que pueden compartirse; no requiere cambio si son públicos.",
+              "DevTools → Red, columna de caché"),
+    "10054": ("Añadir el atributo SameSite a las cookies que lo necesiten.",
+              "DevTools → Aplicación → Cookies"),
+    "10055": ("Identificar la directiva CSP señalada y sustituir comodines o unsafe-* por orígenes, hashes o nonces cuando sea viable.",
+              "Cabecera CSP y DevTools → Consola"),
+    "10063": ("Definir Permissions-Policy para las funciones del navegador que el sitio no utiliza.",
+              "curl -sSI y configuración de cabeceras del servidor"),
+    "10096": ("Revisar el valor de marca temporal expuesto y confirmar que no revela información interna.",
+              "Revisión manual de la respuesta"),
+    "10109": ("Hallazgo informativo sobre tecnologías detectadas; no requiere corrección.",
+              "Ninguna; observación de ZAP"),
+    "10110": ("Localizar la función JavaScript señalada y revisar si recibe datos no confiables; sustituirla si permite ejecutar código dinámico.",
+              "Editor de código y búsqueda (rg) en los archivos JavaScript"),
+    "2": ("Buscar la IP en la respuesta y confirmar si es una dirección interna real o texto legítimo.",
+          "DevTools → Respuesta y búsqueda en el contenido"),
+    "90003": ("Añadir el atributo integrity a los scripts externos con URL fija; para recursos variables, evaluar al proveedor.",
+              "DevTools → Elementos y plantilla HTML"),
+    "90004": ("Valorar si la aplicación necesita aislamiento entre orígenes antes de añadir COEP/COOP; probar los recursos incrustados.",
+              "curl -sSI y pruebas en navegador"),
+}
+
+DEFAULT_ADVICE = ("Revisar las instancias concretas y confirmar si requieren corrección en este sitio.",
+                  "ZAP y revisión manual de la respuesta")
+
+
+def zap_advice(rule_id):
+    return ZAP_RULES.get(str(rule_id), DEFAULT_ADVICE)
