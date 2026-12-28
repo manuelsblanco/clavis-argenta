@@ -1,0 +1,6 @@
+{
+  "zap_image": "ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c",
+  "semgrep": "1.190.0",
+  "juice_shop_image": "docker.io/bkimminich/juice-shop:v20.5.0@sha256:0d934dc98e5c3ab9493d1cc1aa4ca328e9fa192f25318b38d460966b01a84fb7",
+  "caddy_image": "docker.io/library/caddy:2@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7"
+}

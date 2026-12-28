@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+pin() {
+  python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))[sys.argv[2]])' \
+    "$project_dir/clavis/pins.json" "$1"
+}
+zap_image="$(pin zap_image)"
+semgrep_version="$(pin semgrep)"
+
 source /etc/os-release
 case "$ID" in
   kali)
     sudo apt update
-    sudo apt install -y nmap trivy zaproxy pipx podman
+    sudo apt install -y nmap trivy zaproxy pipx podman gitleaks dnsutils openssl git
     ;;
   ubuntu)
     sudo apt update
-    sudo apt install -y nmap podman pipx wget gnupg ca-certificates
+    sudo apt install -y nmap podman pipx wget gnupg ca-certificates gitleaks bind9-dnsutils openssl git
     if ! command -v zaproxy >/dev/null 2>&1; then
       sudo snap install zaproxy
     fi
@@ -30,8 +38,12 @@ case "$ID" in
     ;;
 esac
 
-if ! command -v semgrep >/dev/null 2>&1; then
-  pipx install semgrep
+if command -v semgrep >/dev/null 2>&1 && pipx list --short 2>/dev/null | grep -q '^semgrep '; then
+  pipx install --force "semgrep==$semgrep_version"
+elif ! command -v semgrep >/dev/null 2>&1; then
+  pipx install "semgrep==$semgrep_version"
+else
+  printf 'Semgrep ya está instalado fuera de pipx; la versión fijada es %s.\n' "$semgrep_version"
 fi
-podman pull ghcr.io/zaproxy/zaproxy:stable
+podman pull "$zap_image"
 printf '\nHerramientas instaladas. Comprueba el resultado con: clavis doctor\n'
