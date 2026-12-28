@@ -91,7 +91,18 @@ def report_folders(reports_dir):
     reports_dir = Path(reports_dir)
     if not reports_dir.is_dir():
         return []
-    return sorted(p for p in reports_dir.iterdir() if p.is_dir() and (p / "summary.json").is_file())
+    folders = []
+    try:
+        entries = list(reports_dir.iterdir())
+    except OSError:
+        return []
+    for entry in entries:
+        try:
+            if entry.is_dir() and (entry / "summary.json").is_file():
+                folders.append(entry)
+        except OSError:  # unreadable sibling (another user's folder, a private tmp dir...)
+            continue
+    return sorted(folders)
 
 
 def absent_in_previous_retests(reports_dir, finding_id, exclude):

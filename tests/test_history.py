@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from clavis.findings import make_finding
-from clavis.history import diff_results, find_finding, load_triage, set_triage
+from clavis.history import diff_results, find_finding, load_triage, report_folders, set_triage
 
 
 def finding(rule, task="semgrep|/repo"):
@@ -32,6 +32,22 @@ class TriageTest(unittest.TestCase):
             self.assertEqual(mode, 0o600)
             set_triage(root, "abc", "unverified", "")
             self.assertEqual(load_triage(root), {})
+
+
+class ReportFoldersTest(unittest.TestCase):
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root ignores directory permissions")
+    def test_unreadable_sibling_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good = Path(tmp) / "20260101-000000"
+            good.mkdir()
+            (good / "summary.json").write_text("{}", encoding="utf-8")
+            locked = Path(tmp) / "private"
+            locked.mkdir()
+            locked.chmod(0)
+            try:
+                self.assertEqual(report_folders(tmp), [good])
+            finally:
+                locked.chmod(0o700)
 
 
 class DiffTest(unittest.TestCase):
